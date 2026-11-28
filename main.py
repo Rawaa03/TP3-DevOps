@@ -82,3 +82,6 @@ def update_item(id: int, payload: UpdateRequest):
         raise HTTPException(status_code=404, detail="Item not found")
     items_db[id] = {"name": payload.name, "value": payload.value}
     return {"id": id, "item": items_db[id]}
+@app.get("/soustraction")
+def soustraction(a: float, b: float):
+    return {"resultat": a - b}
