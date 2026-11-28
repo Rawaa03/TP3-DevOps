@@ -75,9 +75,9 @@ def divide(payload: DivideRequest):
 
 
 @app.delete("/remove/{id}")
-def remove_item(item_id: int):
+def remove_item(id: int):  # pylint: disable=redefined-builtin
     """Supprime un élément par son ID."""
-    return {"message": f"Item {item_id} removed"}
+    return {"message": f"Item {id} removed"}
 
 
 # ---------- PUT /update/{id} ----------
@@ -96,12 +96,12 @@ items_db: dict[int, dict] = {
 
 
 @app.put("/update/{id}")
-def update_item(item_id: int, payload: UpdateRequest):
+def update_item(id: int, payload: UpdateRequest):  # pylint: disable=redefined-builtin
     """Met à jour un élément existant."""
-    if item_id not in items_db:
+    if id not in items_db:
         raise HTTPException(status_code=404, detail="Item not found")
-    items_db[item_id] = {"name": payload.name, "value": payload.value}
-    return {"id": item_id, "item": items_db[item_id]}
+    items_db[id] = {"name": payload.name, "value": payload.value}
+    return {"id": id, "item": items_db[id]}
 
 
 @app.get("/soustraction")
