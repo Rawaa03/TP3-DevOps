@@ -1,0 +1,5 @@
+[run]
+omit =
+    get-pip.py
+    .venv/*
+    test_main.py
