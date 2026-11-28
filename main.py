@@ -1,6 +1,6 @@
+"""Module principal de l'API de calculatrice."""
 import socket
-from fastapi import FastAPI
-from fastapi import HTTPException
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -8,16 +8,24 @@ app = FastAPI()
 
 @app.get("/")
 def read_root():
-    return {"message": "it works!"};
+    """Retourne un message de bienvenue."""
+    return {"message": "it works!"}
+
+
 @app.get("/addition")
 def addition(a: float, b: float):
+    """Additionne deux nombres."""
     return {"result": a + b}
+
+
 def home():
+    """Retourne un message pour la page d'accueil."""
     return {"message": "it works!"}
 
 
 @app.get("/greeting")
 def greeting(name: str):
+    """Retourne un message de salutation avec les infos du serveur."""
     # Nom du PC qui héberge l'application
     hostname = socket.gethostname()
 
@@ -36,35 +44,46 @@ def greeting(name: str):
         "message": f"Hello, {name}",
         "developer": "Dev2",
         "hostname": hostname,
-        "IP": ip
+        "IP": ip,
     }
+
+
 class Numbers(BaseModel):
+    """Modèle pour la multiplication."""
     a: float
     b: float
 
+
 @app.post("/multiply")
 def multiply(numbers: Numbers):
+    """Multiplie deux nombres."""
     return {"result": numbers.a * numbers.b, "developper": "Dev1"}
 
 
 class DivideRequest(BaseModel):
+    """Modèle pour la division."""
     a: float
     b: float
 
 
 @app.post("/divide")
 def divide(payload: DivideRequest):
+    """Divise deux nombres avec gestion de la division par zéro."""
     if payload.b == 0:
         raise HTTPException(status_code=400, detail="Division by zero is not allowed")
     return {"result": payload.a / payload.b}
 
+
 @app.delete("/remove/{id}")
-def remove_item(id: int):
-    return {"message": f"Item {id} removed"}
+def remove_item(item_id: int):
+    """Supprime un élément par son ID."""
+    return {"message": f"Item {item_id} removed"}
+
 
 # ---------- PUT /update/{id} ----------
 
 class UpdateRequest(BaseModel):
+    """Modèle pour la mise à jour."""
     name: str
     value: float
 
@@ -77,11 +96,15 @@ items_db: dict[int, dict] = {
 
 
 @app.put("/update/{id}")
-def update_item(id: int, payload: UpdateRequest):
-    if id not in items_db:
+def update_item(item_id: int, payload: UpdateRequest):
+    """Met à jour un élément existant."""
+    if item_id not in items_db:
         raise HTTPException(status_code=404, detail="Item not found")
-    items_db[id] = {"name": payload.name, "value": payload.value}
-    return {"id": id, "item": items_db[id]}
+    items_db[item_id] = {"name": payload.name, "value": payload.value}
+    return {"id": item_id, "item": items_db[item_id]}
+
+
 @app.get("/soustraction")
 def soustraction(a: float, b: float):
+    """Soustrait b de a."""
     return {"resultat": a - b}
