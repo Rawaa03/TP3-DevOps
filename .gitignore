@@ -2,3 +2,9 @@
 __pycache__/
 .idea/
 *.py[cod]
+.coverage
+coverage.xml
+report.xml
+rapport-zap.html
+tp3-image.tar
+zap.yaml

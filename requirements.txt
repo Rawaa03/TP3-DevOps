@@ -1,2 +1,4 @@
 fastapi
-unicorn[standard]
+uvicorn
+httpx
+pytest

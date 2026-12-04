@@ -1,9 +1,11 @@
 """Module principal de l'API de calculatrice."""
+
 import socket
-from fastapi import FastAPI, HTTPException
+
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel
 
-app = FastAPI()
+app = FastAPI(telemetry={"tracing": False, "metrics": False, "logs": False})
 
 
 @app.get("/")
@@ -25,13 +27,11 @@ def home():
 
 @app.get("/greeting")
 def greeting(name: str):
-    """Retourne un message de salutation avec les infos du serveur."""
-    # Nom du PC qui héberge l'application
+    """Retourne une salutation avec les informations du serveur."""
     hostname = socket.gethostname()
-
-    # Adresse IPv4 de l'interface utilisée pour sortir vers Internet
     ip = "Unavailable"
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+
     try:
         sock.connect(("8.8.8.8", 80))
         ip = sock.getsockname()[0]
@@ -50,6 +50,7 @@ def greeting(name: str):
 
 class Numbers(BaseModel):
     """Modèle pour la multiplication."""
+
     a: float
     b: float
 
@@ -62,6 +63,7 @@ def multiply(numbers: Numbers):
 
 class DivideRequest(BaseModel):
     """Modèle pour la division."""
+
     a: float
     b: float
 
@@ -70,7 +72,10 @@ class DivideRequest(BaseModel):
 def divide(payload: DivideRequest):
     """Divise deux nombres avec gestion de la division par zéro."""
     if payload.b == 0:
-        raise HTTPException(status_code=400, detail="Division by zero is not allowed")
+        raise HTTPException(
+            status_code=400,
+            detail="Division by zero is not allowed",
+        )
     return {"result": payload.a / payload.b}
 
 
@@ -80,15 +85,13 @@ def remove_item(id: int):  # pylint: disable=redefined-builtin
     return {"message": f"Item {id} removed"}
 
 
-# ---------- PUT /update/{id} ----------
-
 class UpdateRequest(BaseModel):
     """Modèle pour la mise à jour."""
+
     name: str
     value: float
 
 
-# "base de données" en mémoire (simulée)
 items_db: dict[int, dict] = {
     1: {"name": "item1", "value": 10.0},
     2: {"name": "item2", "value": 20.0},
@@ -100,6 +103,7 @@ def update_item(id: int, payload: UpdateRequest):  # pylint: disable=redefined-b
     """Met à jour un élément existant."""
     if id not in items_db:
         raise HTTPException(status_code=404, detail="Item not found")
+
     items_db[id] = {"name": payload.name, "value": payload.value}
     return {"id": id, "item": items_db[id]}
 
@@ -108,3 +112,11 @@ def update_item(id: int, payload: UpdateRequest):  # pylint: disable=redefined-b
 def soustraction(a: float, b: float):
     """Soustrait b de a."""
     return {"resultat": a - b}
+
+
+@app.get("/secure")
+async def secure_endpoint(api_key: str = Header(...)):
+    """Endpoint de démonstration nécessitant une clé API."""
+    if api_key != "mysecretkey":
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    return {"message": "Welcome to the secure endpoint!"}
